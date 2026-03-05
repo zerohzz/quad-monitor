@@ -3,9 +3,12 @@
   "version": "1.0.0",
   "private": true,
   "description": "A local 2x2 web dashboard for monitoring coding plan usage across multiple sites.",
-  "main": "main.js",
+  "main": "src/electron/main.js",
   "scripts": {
-    "desktop": "electron ."
+    "desktop": "electron .",
+    "start:desktop": "bash ./scripts/start-desktop.sh",
+    "start:web": "bash ./scripts/start-web.sh",
+    "check": "node --check src/electron/main.js && node --check src/electron/preload.js && node --check src/electron/renderer/desktop.js"
   },
   "devDependencies": {
     "electron": "^30.0.0"

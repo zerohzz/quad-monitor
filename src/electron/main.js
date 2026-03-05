@@ -117,7 +117,7 @@ function createMainWindow() {
 
   mainWindow.removeMenu();
   createViews();
-  mainWindow.loadFile(path.join(__dirname, "desktop.html"));
+  mainWindow.loadFile(path.join(__dirname, "renderer", "desktop.html"));
 
   mainWindow.on("closed", () => {
     views = [];

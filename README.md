@@ -12,6 +12,30 @@ Local 2x2 dashboard for monitoring multiple web usage pages at once.
 - Web mode fallback: popup-grid support for iframe-blocked sites
 - URL settings persist in local storage
 
+### Project Structure
+
+```text
+quad-monitor/
+├─ src/
+│  ├─ electron/
+│  │  ├─ main.js
+│  │  ├─ preload.js
+│  │  └─ renderer/
+│  │     ├─ desktop.html
+│  │     └─ desktop.js
+│  └─ web/
+│     └─ index.html
+├─ scripts/
+│  ├─ start-desktop.sh
+│  └─ start-web.sh
+├─ start-desktop.sh
+├─ start.sh
+├─ package.json
+├─ package-lock.json
+├─ README.md
+└─ LICENSE
+```
+
 ### Start (Recommended: Desktop Mode)
 
 ```bash
@@ -28,7 +52,16 @@ cd /home/alexhuang/projects/quad-monitor
 ./start.sh
 ```
 
-Web mode opens local `index.html`.
+Web mode opens local `src/web/index.html`.
+
+### Development Commands
+
+```bash
+npm run desktop
+npm run start:desktop
+npm run start:web
+npm run check
+```
 
 ### Notes
 
@@ -44,6 +77,30 @@ Web mode opens local `index.html`.
 - 桌面模式（推荐）：单窗口四宫格，不依赖 iframe，更适合 `claude.ai` 这类站点
 - 网页模式兜底：可用弹窗四宫格处理禁止 iframe 的站点
 - URL 配置会保存在本地存储
+
+### 项目结构
+
+```text
+quad-monitor/
+├─ src/
+│  ├─ electron/
+│  │  ├─ main.js
+│  │  ├─ preload.js
+│  │  └─ renderer/
+│  │     ├─ desktop.html
+│  │     └─ desktop.js
+│  └─ web/
+│     └─ index.html
+├─ scripts/
+│  ├─ start-desktop.sh
+│  └─ start-web.sh
+├─ start-desktop.sh
+├─ start.sh
+├─ package.json
+├─ package-lock.json
+├─ README.md
+└─ LICENSE
+```
 
 ### 启动（推荐：桌面模式）
 
@@ -61,7 +118,16 @@ cd /home/alexhuang/projects/quad-monitor
 ./start.sh
 ```
 
-网页模式会打开本地 `index.html`。
+网页模式会打开本地 `src/web/index.html`。
+
+### 开发命令
+
+```bash
+npm run desktop
+npm run start:desktop
+npm run start:web
+npm run check
+```
 
 ### 说明
 
