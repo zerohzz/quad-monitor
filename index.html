@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quad Monitor</title>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #0f1720 0%, #0e2438 45%, #0a3b47 100%);
+      --panel: rgba(12, 18, 29, 0.84);
+      --panel-border: rgba(112, 159, 177, 0.4);
+      --text: #eaf4ff;
+      --muted: #9db2c8;
+      --accent: #32c0d9;
+      --accent-strong: #1e8aa5;
+      --danger: #d35e5e;
+      --tile-bg: rgba(7, 12, 19, 0.87);
+      --font: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+      padding: 14px;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+      letter-spacing: 0.2px;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    button.primary {
+      border-color: rgba(54, 195, 218, 0.55);
+      background: linear-gradient(180deg, #2fc4dc 0%, #2197b3 100%);
+      color: #08202c;
+    }
+
+    button.primary:hover {
+      filter: brightness(1.05);
+    }
+
+    button.secondary {
+      border-color: rgba(153, 207, 255, 0.45);
+      color: #d0ebff;
+      background: rgba(53, 95, 133, 0.35);
+    }
+
+    button.secondary:hover {
+      background: rgba(65, 113, 157, 0.5);
+    }
+
+    button.danger {
+      border-color: rgba(208, 84, 84, 0.55);
+      color: #ffd6d6;
+    }
+
+    .status-line {
+      margin: 8px 0 0;
+      font-size: 12px;
+      color: #9ec6da;
+      min-height: 16px;
+    }
+
+    .config-panel {
+      margin-bottom: 10px;
+      padding: 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .config-panel.hidden {
+      display: none;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .config-item {
+      display: grid;
+      gap: 6px;
+    }
+
+    .config-item label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .config-item input {
+      width: 100%;
+      background: rgba(8, 16, 28, 0.72);
+      border: 1px solid rgba(105, 142, 165, 0.38);
+      border-radius: 8px;
+      color: var(--text);
+      font-size: 13px;
+      padding: 9px 10px;
+      outline: none;
+    }
+
+    .config-item input:focus {
+      border-color: rgba(61, 190, 214, 0.95);
+    }
+
+    .config-actions {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      min-height: calc(100vh - 182px);
+    }
+
+    .tile {
+      position: relative;
+      min-height: 300px;
+      border: 1px solid rgba(118, 158, 178, 0.37);
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--tile-bg);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .tile-head {
+      z-index: 2;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-bottom: 1px solid rgba(111, 147, 167, 0.35);
+      background: rgba(10, 16, 26, 0.95);
+    }
+
+    .tile-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: #d8ebff;
+    }
+
+    .tile-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .tile-actions a {
+      color: #9fdff7;
+      font-size: 12px;
+      text-decoration: none;
+      border-bottom: 1px dashed rgba(126, 204, 231, 0.45);
+      padding-bottom: 1px;
+    }
+
+    .tile-actions a.disabled {
+      opacity: 0.35;
+      pointer-events: none;
+    }
+
+    .tile-actions button {
+      padding: 6px 10px;
+      font-size: 12px;
+    }
+
+    .tile-frame {
+      width: 100%;
+      border: 0;
+      flex: 1 1 auto;
+      min-height: 220px;
+      background: #0e131d;
+    }
+
+    .tap-refresh {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 3;
+      border: 1px solid rgba(74, 210, 233, 0.55);
+      border-radius: 999px;
+      padding: 8px 12px;
+      background: rgba(8, 27, 35, 0.78);
+      color: #8ce9ff;
+      font-size: 12px;
+    }
+
+    .tap-refresh:hover {
+      background: rgba(16, 42, 51, 0.95);
+    }
+
+    .empty-state {
+      position: absolute;
+      left: 50%;
+      top: 55%;
+      transform: translate(-50%, -50%);
+      z-index: 2;
+      font-size: 12px;
+      color: var(--muted);
+      border: 1px dashed rgba(121, 154, 175, 0.45);
+      border-radius: 10px;
+      padding: 9px 12px;
+      background: rgba(10, 18, 30, 0.86);
+      pointer-events: none;
+      text-align: center;
+    }
+
+    .empty-state.hidden {
+      display: none;
+    }
+
+    .empty-state.warn {
+      border-color: rgba(209, 156, 92, 0.55);
+      color: #ffd9ab;
+      background: rgba(38, 26, 10, 0.85);
+    }
+
+    @media (max-width: 980px) {
+      .config-grid,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+
+      .grid {
+        min-height: auto;
+      }
+
+      .toolbar {
+        flex-direction: column;
+        align-items: stretch;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="toolbar">
+    <div class="title">
+      <h1>Quad Monitor</h1>
+      <p>Four-pane web monitor. Use popup mode when a site blocks iframes.</p>
+      <p class="status-line" id="status-line"></p>
+    </div>
+    <div class="toolbar-actions">
+      <button id="toggle-config" type="button">Edit URLs</button>
+      <button id="popup-grid" type="button" class="secondary">Popup Grid</button>
+      <button id="refresh-all" type="button" class="primary">Refresh All</button>
+    </div>
+  </header>
+
+  <section id="config-panel" class="config-panel hidden" aria-label="URL settings">
+    <form id="config-form">
+      <div class="config-grid">
+        <div class="config-item">
+          <label for="url-0">Pane 1 URL</label>
+          <input id="url-0" name="url-0" type="text" placeholder="https://...">
+        </div>
+        <div class="config-item">
+          <label for="url-1">Pane 2 URL</label>
+          <input id="url-1" name="url-1" type="text" placeholder="https://...">
+        </div>
+        <div class="config-item">
+          <label for="url-2">Pane 3 URL</label>
+          <input id="url-2" name="url-2" type="text" placeholder="https://...">
+        </div>
+        <div class="config-item">
+          <label for="url-3">Pane 4 URL</label>
+          <input id="url-3" name="url-3" type="text" placeholder="https://...">
+        </div>
+      </div>
+      <div class="config-actions">
+        <button type="button" id="clear-all" class="danger">Clear</button>
+        <button type="submit" class="primary">Save & Load</button>
+      </div>
+    </form>
+  </section>
+
+  <main class="grid" id="grid">
+    <article class="tile" data-index="0">
+      <div class="tile-head">
+        <span class="tile-title">Pane 1</span>
+        <div class="tile-actions">
+          <a href="#" target="_blank" rel="noreferrer" class="open-link disabled">Open in Tab</a>
+          <button type="button" class="popup-btn secondary">Open Popup</button>
+          <button type="button" class="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <iframe class="tile-frame" title="Pane 1"></iframe>
+      <div class="empty-state">URL not set</div>
+      <button type="button" class="tap-refresh">Tap to Refresh</button>
+    </article>
+
+    <article class="tile" data-index="1">
+      <div class="tile-head">
+        <span class="tile-title">Pane 2</span>
+        <div class="tile-actions">
+          <a href="#" target="_blank" rel="noreferrer" class="open-link disabled">Open in Tab</a>
+          <button type="button" class="popup-btn secondary">Open Popup</button>
+          <button type="button" class="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <iframe class="tile-frame" title="Pane 2"></iframe>
+      <div class="empty-state">URL not set</div>
+      <button type="button" class="tap-refresh">Tap to Refresh</button>
+    </article>
+
+    <article class="tile" data-index="2">
+      <div class="tile-head">
+        <span class="tile-title">Pane 3</span>
+        <div class="tile-actions">
+          <a href="#" target="_blank" rel="noreferrer" class="open-link disabled">Open in Tab</a>
+          <button type="button" class="popup-btn secondary">Open Popup</button>
+          <button type="button" class="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <iframe class="tile-frame" title="Pane 3"></iframe>
+      <div class="empty-state">URL not set</div>
+      <button type="button" class="tap-refresh">Tap to Refresh</button>
+    </article>
+
+    <article class="tile" data-index="3">
+      <div class="tile-head">
+        <span class="tile-title">Pane 4</span>
+        <div class="tile-actions">
+          <a href="#" target="_blank" rel="noreferrer" class="open-link disabled">Open in Tab</a>
+          <button type="button" class="popup-btn secondary">Open Popup</button>
+          <button type="button" class="refresh-btn">Refresh</button>
+        </div>
+      </div>
+      <iframe class="tile-frame" title="Pane 4"></iframe>
+      <div class="empty-state">URL not set</div>
+      <button type="button" class="tap-refresh">Tap to Refresh</button>
+    </article>
+  </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "quad-monitor.urls.v1";
+      const SIZE = 4;
+      const configPanel = document.getElementById("config-panel");
+      const toggleConfigButton = document.getElementById("toggle-config");
+      const refreshAllButton = document.getElementById("refresh-all");
+      const popupGridButton = document.getElementById("popup-grid");
+      const clearAllButton = document.getElementById("clear-all");
+      const statusLine = document.getElementById("status-line");
+      const configForm = document.getElementById("config-form");
+      const tiles = Array.from(document.querySelectorAll(".tile"));
+      const inputs = Array.from({ length: SIZE }, (_, index) => document.getElementById(`url-${index}`));
+      const popupWindows = new Array(SIZE).fill(null);
+
+      let urls = loadUrls();
+
+      function setStatus(text = "") {
+        statusLine.textContent = text;
+      }
+
+      function loadUrls() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) {
+            return new Array(SIZE).fill("");
+          }
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed)) {
+            return new Array(SIZE).fill("");
+          }
+          return new Array(SIZE).fill("").map((_, index) => String(parsed[index] || "").trim());
+        } catch {
+          return new Array(SIZE).fill("");
+        }
+      }
+
+      function saveUrls() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(urls));
+      }
+
+      function normalizeUrl(value) {
+        const input = value.trim();
+        if (!input) {
+          return "";
+        }
+        if (/^[a-zA-Z][a-zA-Z\d+\-.]*:\/\//.test(input)) {
+          return input;
+        }
+        return `https://${input}`;
+      }
+
+      function appendBustParam(url) {
+        try {
+          const parsed = new URL(url, window.location.href);
+          parsed.searchParams.set("_refresh", Date.now().toString());
+          return parsed.toString();
+        } catch {
+          const sep = url.includes("?") ? "&" : "?";
+          return `${url}${sep}_refresh=${Date.now()}`;
+        }
+      }
+
+      function getHostname(url) {
+        try {
+          return new URL(url, window.location.href).hostname.toLowerCase();
+        } catch {
+          return "";
+        }
+      }
+
+      function isLikelyFrameBlocked(url) {
+        const hostname = getHostname(url);
+        return hostname === "claude.ai" || hostname.endsWith(".claude.ai");
+      }
+
+      function getPopupFeatures(index) {
+        const cols = 2;
+        const rows = 2;
+        const gap = 8;
+        const screenLeft = Number(window.screen.availLeft || 0);
+        const screenTop = Number(window.screen.availTop || 0);
+        const screenWidth = Number(window.screen.availWidth || window.screen.width || 1400);
+        const screenHeight = Number(window.screen.availHeight || window.screen.height || 900);
+        const width = Math.max(460, Math.floor((screenWidth - gap * (cols + 1)) / cols));
+        const height = Math.max(340, Math.floor((screenHeight - gap * (rows + 1)) / rows));
+        const col = index % cols;
+        const row = Math.floor(index / cols);
+        const left = screenLeft + gap + col * (width + gap);
+        const top = screenTop + gap + row * (height + gap);
+        return `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`;
+      }
+
+      function openOrRefreshPopup(index, refresh = false) {
+        const normalized = normalizeUrl(urls[index]);
+        if (!normalized) {
+          return false;
+        }
+
+        const url = refresh ? appendBustParam(normalized) : normalized;
+        const winName = `usage_quad_popup_${index}`;
+        const existing = popupWindows[index];
+        if (existing && !existing.closed) {
+          try {
+            existing.location.href = url;
+            existing.focus();
+            return true;
+          } catch {
+            popupWindows[index] = null;
+          }
+        }
+
+        const created = window.open(url, winName, getPopupFeatures(index));
+        if (!created) {
+          return false;
+        }
+
+        popupWindows[index] = created;
+        created.focus();
+        return true;
+      }
+
+      function openOrRefreshPopupGrid(refresh = true) {
+        let opened = 0;
+        for (let i = 0; i < SIZE; i += 1) {
+          if (openOrRefreshPopup(i, refresh)) {
+            opened += 1;
+          }
+        }
+
+        if (opened === 0) {
+          setStatus("Popup was blocked, or URLs are empty. Allow popups for this page and retry.");
+          return;
+        }
+
+        setStatus(`Handled ${opened} popup window(s).`);
+      }
+
+      function renderInputs() {
+        inputs.forEach((input, index) => {
+          input.value = urls[index] || "";
+        });
+      }
+
+      function setTileUrl(index, refresh = false) {
+        const tile = tiles[index];
+        const iframe = tile.querySelector(".tile-frame");
+        const openLink = tile.querySelector(".open-link");
+        const emptyState = tile.querySelector(".empty-state");
+        const rawUrl = urls[index];
+        const normalized = normalizeUrl(rawUrl);
+
+        if (!normalized) {
+          iframe.removeAttribute("src");
+          openLink.setAttribute("href", "#");
+          openLink.classList.add("disabled");
+          emptyState.textContent = "URL not set";
+          emptyState.classList.remove("warn");
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        if (isLikelyFrameBlocked(normalized)) {
+          iframe.removeAttribute("src");
+          openLink.href = normalized;
+          openLink.classList.remove("disabled");
+          emptyState.textContent = "This site blocks iframes. Use Open Popup.";
+          emptyState.classList.add("warn");
+          emptyState.classList.remove("hidden");
+          return;
+        }
+
+        const src = refresh ? appendBustParam(normalized) : normalized;
+        iframe.src = src;
+        openLink.href = normalized;
+        openLink.classList.remove("disabled");
+        emptyState.textContent = "URL not set";
+        emptyState.classList.remove("warn");
+        emptyState.classList.add("hidden");
+      }
+
+      function renderTiles(refresh = false) {
+        for (let i = 0; i < SIZE; i += 1) {
+          setTileUrl(i, refresh);
+        }
+      }
+
+      function refreshTile(index) {
+        const normalized = normalizeUrl(urls[index]);
+        if (isLikelyFrameBlocked(normalized)) {
+          if (openOrRefreshPopup(index, true)) {
+            setStatus(`Pane ${index + 1} refreshed in popup mode.`);
+          } else {
+            setStatus(`Pane ${index + 1} popup was blocked. Allow popups and retry.`);
+          }
+          return;
+        }
+        setTileUrl(index, true);
+      }
+
+      toggleConfigButton.addEventListener("click", () => {
+        configPanel.classList.toggle("hidden");
+      });
+
+      refreshAllButton.addEventListener("click", () => {
+        renderTiles(true);
+      });
+
+      popupGridButton.addEventListener("click", () => {
+        openOrRefreshPopupGrid(true);
+      });
+
+      clearAllButton.addEventListener("click", () => {
+        urls = new Array(SIZE).fill("");
+        saveUrls();
+        renderInputs();
+        renderTiles();
+        setStatus("URLs cleared.");
+      });
+
+      configForm.addEventListener("submit", (event) => {
+        event.preventDefault();
+        urls = inputs.map((input) => input.value.trim());
+        saveUrls();
+        renderTiles();
+        configPanel.classList.add("hidden");
+        setStatus("URLs saved.");
+      });
+
+      tiles.forEach((tile) => {
+        const index = Number(tile.dataset.index);
+        const refreshButton = tile.querySelector(".refresh-btn");
+        const popupButton = tile.querySelector(".popup-btn");
+        const tapRefreshButton = tile.querySelector(".tap-refresh");
+        const openLink = tile.querySelector(".open-link");
+
+        refreshButton.addEventListener("click", () => refreshTile(index));
+        popupButton.addEventListener("click", () => {
+          if (openOrRefreshPopup(index, true)) {
+            setStatus(`Pane ${index + 1} opened in popup.`);
+          } else {
+            setStatus(`Pane ${index + 1} popup blocked or URL is empty.`);
+          }
+        });
+        tapRefreshButton.addEventListener("click", () => refreshTile(index));
+        openLink.addEventListener("click", (event) => {
+          if (openLink.classList.contains("disabled")) {
+            event.preventDefault();
+          }
+        });
+      });
+
+      renderInputs();
+      renderTiles();
+      setStatus("Tip: use popup mode for sites like claude.ai that block iframes.");
+    })();
+  </script>
+</body>
+</html>

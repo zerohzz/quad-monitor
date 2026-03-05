@@ -1,0 +1,13 @@
+{
+  "name": "quad-monitor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A local 2x2 web dashboard for monitoring coding plan usage across multiple sites.",
+  "main": "main.js",
+  "scripts": {
+    "desktop": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}

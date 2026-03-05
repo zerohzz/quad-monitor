@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quad Monitor Desktop</title>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #0f1720 0%, #0f2438 50%, #0b3946 100%);
+      --panel: rgba(12, 18, 29, 0.9);
+      --panel-border: rgba(112, 159, 177, 0.4);
+      --text: #eaf4ff;
+      --muted: #9db2c8;
+      --accent: #2fc4dc;
+      --tile-bg: rgba(7, 12, 19, 0.9);
+      --font: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      height: 100%;
+      overflow: hidden;
+      font-family: var(--font);
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    .app {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      padding: 12px;
+      gap: 10px;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 12px;
+      backdrop-filter: blur(6px);
+      flex: 0 0 auto;
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 17px;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 1px solid transparent;
+      border-radius: 9px;
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.09);
+      color: var(--text);
+    }
+
+    button:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .primary {
+      border-color: rgba(54, 195, 218, 0.55);
+      background: linear-gradient(180deg, #2fc4dc 0%, #2197b3 100%);
+      color: #07202c;
+    }
+
+    .secondary {
+      border-color: rgba(153, 207, 255, 0.45);
+      color: #d0ebff;
+      background: rgba(53, 95, 133, 0.35);
+    }
+
+    .config {
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      background: var(--panel);
+      padding: 12px;
+      flex: 0 0 auto;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .config-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 12px;
+    }
+
+    .config-item {
+      display: grid;
+      gap: 6px;
+    }
+
+    .config-item label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    input {
+      width: 100%;
+      border: 1px solid rgba(105, 142, 165, 0.38);
+      border-radius: 8px;
+      background: rgba(8, 16, 28, 0.72);
+      color: var(--text);
+      font-size: 13px;
+      padding: 8px 10px;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: rgba(61, 190, 214, 0.95);
+    }
+
+    .config-actions {
+      margin-top: 10px;
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .grid {
+      flex: 1 1 auto;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .tile {
+      min-height: 200px;
+      border: 1px solid rgba(118, 158, 178, 0.37);
+      border-radius: 12px;
+      background: var(--tile-bg);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tile-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-bottom: 1px solid rgba(111, 147, 167, 0.35);
+      background: rgba(10, 16, 26, 0.96);
+      flex: 0 0 auto;
+    }
+
+    .tile-title {
+      font-size: 12px;
+      font-weight: 700;
+      color: #d8ebff;
+    }
+
+    .tile-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .tile-actions button {
+      padding: 5px 8px;
+      font-size: 12px;
+    }
+
+    .view-slot {
+      flex: 1 1 auto;
+      min-height: 120px;
+      background: linear-gradient(180deg, rgba(7, 12, 19, 0.88), rgba(11, 19, 32, 0.88));
+    }
+
+    .status {
+      font-size: 12px;
+      color: #9ec6da;
+      min-height: 16px;
+      margin-top: 4px;
+    }
+
+    @media (max-width: 980px) {
+      .config-grid,
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header class="toolbar">
+      <div class="title">
+        <h1>Quad Monitor Desktop</h1>
+        <p>Single-window four panes without iframes, ideal for sites like Claude.</p>
+        <p class="status" id="status"></p>
+      </div>
+      <div class="actions">
+        <button id="toggle-config" type="button">Edit URLs</button>
+        <button id="refresh-all" type="button" class="primary">Refresh All</button>
+      </div>
+    </header>
+
+    <section id="config-panel" class="config hidden" aria-label="URL settings">
+      <form id="config-form">
+        <div class="config-grid">
+          <div class="config-item">
+            <label for="url-0">Pane 1 URL</label>
+            <input id="url-0" type="text" placeholder="https://...">
+          </div>
+          <div class="config-item">
+            <label for="url-1">Pane 2 URL</label>
+            <input id="url-1" type="text" placeholder="https://...">
+          </div>
+          <div class="config-item">
+            <label for="url-2">Pane 3 URL</label>
+            <input id="url-2" type="text" placeholder="https://...">
+          </div>
+          <div class="config-item">
+            <label for="url-3">Pane 4 URL</label>
+            <input id="url-3" type="text" placeholder="https://...">
+          </div>
+        </div>
+        <div class="config-actions">
+          <button id="clear-all" type="button" class="secondary">Clear</button>
+          <button type="submit" class="primary">Save & Load</button>
+        </div>
+      </form>
+    </section>
+
+    <main class="grid" id="grid">
+      <article class="tile" data-index="0">
+        <div class="tile-head">
+          <span class="tile-title">Pane 1</span>
+          <div class="tile-actions">
+            <button class="open-btn secondary" type="button">Open External</button>
+            <button class="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="view-slot" data-slot="0"></div>
+      </article>
+
+      <article class="tile" data-index="1">
+        <div class="tile-head">
+          <span class="tile-title">Pane 2</span>
+          <div class="tile-actions">
+            <button class="open-btn secondary" type="button">Open External</button>
+            <button class="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="view-slot" data-slot="1"></div>
+      </article>
+
+      <article class="tile" data-index="2">
+        <div class="tile-head">
+          <span class="tile-title">Pane 3</span>
+          <div class="tile-actions">
+            <button class="open-btn secondary" type="button">Open External</button>
+            <button class="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="view-slot" data-slot="2"></div>
+      </article>
+
+      <article class="tile" data-index="3">
+        <div class="tile-head">
+          <span class="tile-title">Pane 4</span>
+          <div class="tile-actions">
+            <button class="open-btn secondary" type="button">Open External</button>
+            <button class="refresh-btn" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="view-slot" data-slot="3"></div>
+      </article>
+    </main>
+  </div>
+
+  <script src="./desktop.js"></script>
+</body>
+</html>
