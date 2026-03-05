@@ -39,7 +39,7 @@ quad-monitor/
 ### Start (Recommended: Desktop Mode)
 
 ```bash
-cd /home/alexhuang/projects/quad-monitor
+cd ~/projects/quad-monitor
 ./start-desktop.sh
 ```
 
@@ -48,7 +48,7 @@ On first run, it installs Electron dependencies (`npm install`) and launches the
 ### Start (Web Mode)
 
 ```bash
-cd /home/alexhuang/projects/quad-monitor
+cd ~/projects/quad-monitor
 ./start.sh
 ```
 
@@ -105,7 +105,7 @@ quad-monitor/
 ### 启动（推荐：桌面模式）
 
 ```bash
-cd /home/alexhuang/projects/quad-monitor
+cd ~/projects/quad-monitor
 ./start-desktop.sh
 ```
 
@@ -114,7 +114,7 @@ cd /home/alexhuang/projects/quad-monitor
 ### 启动（网页模式）
 
 ```bash
-cd /home/alexhuang/projects/quad-monitor
+cd ~/projects/quad-monitor
 ./start.sh
 ```
 
