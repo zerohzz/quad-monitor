@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MBTI × 角色 — Quad Monitor</title>
+  <style>
+    :root {
+      --bg: linear-gradient(160deg, #0f1720 0%, #0e2438 45%, #0a3b47 100%);
+      --panel: rgba(12, 18, 29, 0.84);
+      --panel-border: rgba(112, 159, 177, 0.4);
+      --text: #eaf4ff;
+      --muted: #9db2c8;
+      --accent: #32c0d9;
+      --font: "IBM Plex Sans", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--text);
+      padding: 14px;
+    }
+
+    /* ── Toolbar ── */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+      padding: 14px;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      background: var(--panel);
+      backdrop-filter: blur(6px);
+    }
+
+    .title h1 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.3;
+    }
+
+    .title p {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-decoration: none;
+      border: 1px solid rgba(153, 207, 255, 0.45);
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #d0ebff;
+      background: rgba(53, 95, 133, 0.35);
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .back-btn:hover {
+      background: rgba(65, 113, 157, 0.5);
+    }
+
+    /* ── Legend ── */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-bottom: 14px;
+      padding: 12px 14px;
+      border: 1px solid var(--panel-border);
+      border-radius: 14px;
+      background: var(--panel);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    /* ── MBTI grid ── */
+    .mbti-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .mbti-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(118, 158, 178, 0.3);
+      background: rgba(8, 14, 24, 0.82);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .card-header {
+      padding: 10px 12px 8px;
+      border-bottom: 1px solid rgba(118, 158, 178, 0.2);
+    }
+
+    .mbti-code {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      line-height: 1;
+    }
+
+    .archetype-name {
+      margin-top: 4px;
+      font-size: 12px;
+      font-weight: 600;
+      opacity: 0.9;
+    }
+
+    .archetype-sub {
+      margin-top: 2px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .card-body {
+      padding: 8px 12px 10px;
+      flex: 1;
+    }
+
+    .char-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 6px;
+    }
+
+    .char-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      color: #c8dff0;
+    }
+
+    .char-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 900px) {
+      .mbti-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 500px) {
+      .mbti-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="toolbar">
+    <div class="title">
+      <h1>MBTI × 角色对照表</h1>
+      <p>明日方舟干员 · 数据来源: ARKTI</p>
+    </div>
+    <a class="back-btn" href="index.html">← 返回监控台</a>
+  </header>
+
+  <section class="legend" id="legend"></section>
+
+  <main class="mbti-grid" id="mbti-grid"></main>
+
+  <script>
+  (() => {
+    const ARCHETYPES = {
+      'luminous-lead':     { name: '发光主角位', sub: '把场子点亮的人',      color: '#ff8a5b' },
+      'icebound-observer': { name: '冰面观察者', sub: '安静但看得很清楚',    color: '#64b5f6' },
+      'oathbound-captain': { name: '誓约队长',   sub: '把队伍扛在肩上的人', color: '#4db6ac' },
+      'trickster-orbit':   { name: '灵巧回旋者', sub: '总能把局面绕出新花样', color: '#f4a261' },
+      'gentle-healer':     { name: '温柔修复者', sub: '把裂缝慢慢缝回去的人', color: '#ffafcc' },
+      'shadow-strategist': { name: '影面策士',   sub: '在暗处把棋盘铺好的人', color: '#7b6cff' },
+      'chaos-spark':       { name: '混沌火花',   sub: '把剧情点炸的人',      color: '#ef476f' },
+      'moonlit-guardian':  { name: '月下守护者', sub: '安静站在边界上的人',  color: '#90caf9' },
+    };
+
+    // characters per MBTI: [name, archetypeId]
+    const MBTI_DATA = {
+      INFJ: [['阿米娅','moonlit-guardian'],['特蕾西娅','luminous-lead'],['多萝西','luminous-lead'],['赫德雷','moonlit-guardian']],
+      INFP: [['迷迭香','gentle-healer'],['泥岩','moonlit-guardian'],['薇薇安娜','moonlit-guardian'],['夕','trickster-orbit'],['霜星','moonlit-guardian']],
+      ENFJ: [['蕾缪安','oathbound-captain'],['临光','oathbound-captain'],['琴柳','luminous-lead'],['塔露拉','luminous-lead']],
+      ENFP: [['缪尔赛斯','trickster-orbit'],['佩佩','chaos-spark'],['塑心','chaos-spark']],
+
+      INTJ: [['凯尔希','shadow-strategist'],['乌尔比安','shadow-strategist'],['望','shadow-strategist'],['灵知','shadow-strategist'],['克丽斯腾','shadow-strategist']],
+      INTP: [['莫斯提马','icebound-observer'],['逻各斯','icebound-observer'],['白面鸮','icebound-observer']],
+      ENTJ: [['银灰','oathbound-captain'],['死芒','chaos-spark'],['伊内丝','shadow-strategist'],['忍冬','oathbound-captain'],['林','luminous-lead']],
+      ENTP: [['年','trickster-orbit'],['霍尔海雅','trickster-orbit'],['坎诺特','trickster-orbit'],['海猫络合物','trickster-orbit']],
+
+      ISTJ: [['玛恩纳','icebound-observer'],['塞雷娅','icebound-observer'],['莱伊','icebound-observer'],['赫拉格','moonlit-guardian']],
+      ISFJ: [['黍','gentle-healer'],['艾雅法拉','gentle-healer'],['妮芙','gentle-healer'],['异客','icebound-observer']],
+      ESTJ: [['凛冬','oathbound-captain'],['陈','oathbound-captain'],['菲亚梅塔','oathbound-captain'],['惊蛰','oathbound-captain']],
+      ESFJ: [['电弧','oathbound-captain'],['余','luminous-lead'],['信仰搅拌机','luminous-lead'],['隐德来希','gentle-healer'],['重岳','luminous-lead']],
+
+      ISTP: [['棘刺','icebound-observer'],['阿斯卡纶','icebound-observer'],['德克萨斯','icebound-observer'],['提丰','icebound-observer'],['锏','shadow-strategist']],
+      ISFP: [['弑君者','shadow-strategist'],['斯卡蒂','moonlit-guardian'],['水月','moonlit-guardian']],
+      ESTP: [['令','trickster-orbit'],['维什戴尔','trickster-orbit'],['史尔特尔','chaos-spark'],['拉普兰德','chaos-spark']],
+      ESFP: [['遥','chaos-spark'],['能天使','luminous-lead'],['幽灵鲨','chaos-spark'],['Mon3tr','chaos-spark']],
+    };
+
+    // primary archetype per MBTI = most frequent one
+    function primaryArchetype(chars) {
+      const freq = {};
+      for (const [, a] of chars) freq[a] = (freq[a] || 0) + 1;
+      return Object.entries(freq).sort((x, y) => y[1] - x[1])[0][0];
+    }
+
+    // ── Legend ──
+    const legendEl = document.getElementById('legend');
+    for (const [id, info] of Object.entries(ARCHETYPES)) {
+      const item = document.createElement('div');
+      item.className = 'legend-item';
+      item.innerHTML = `<span class="legend-dot" style="background:${info.color}"></span><span>${info.name}</span>`;
+      legendEl.appendChild(item);
+    }
+
+    // ── Cards ──
+    const grid = document.getElementById('mbti-grid');
+    const ORDER = ['INFJ','INFP','ENFJ','ENFP','INTJ','INTP','ENTJ','ENTP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
+
+    for (const code of ORDER) {
+      const chars = MBTI_DATA[code];
+      const primId = primaryArchetype(chars);
+      const prim = ARCHETYPES[primId];
+
+      const card = document.createElement('article');
+      card.className = 'mbti-card';
+
+      const header = document.createElement('div');
+      header.className = 'card-header';
+      header.style.borderLeft = `3px solid ${prim.color}`;
+      header.innerHTML = `
+        <div class="mbti-code" style="color:${prim.color}">${code}</div>
+        <div class="archetype-name" style="color:${prim.color}">${prim.name}</div>
+        <div class="archetype-sub">${prim.sub}</div>
+      `;
+
+      const body = document.createElement('div');
+      body.className = 'card-body';
+      const ul = document.createElement('ul');
+      ul.className = 'char-list';
+
+      for (const [name, arcId] of chars) {
+        const arc = ARCHETYPES[arcId];
+        const li = document.createElement('li');
+        li.className = 'char-item';
+        li.innerHTML = `<span class="char-dot" style="background:${arc.color}"></span>${name}`;
+        li.title = arc.name;
+        ul.appendChild(li);
+      }
+
+      body.appendChild(ul);
+      card.appendChild(header);
+      card.appendChild(body);
+      grid.appendChild(card);
+    }
+  })();
+  </script>
+</body>
+</html>
